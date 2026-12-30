@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About the MS Access Replicator — Open Source</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-light: #eff6ff;
+    --border: #e2e8f0;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  nav {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    height: 56px;
+    overflow-x: auto;
+  }
+  nav .brand { font-weight: 700; font-size: 1.05rem; color: var(--accent); white-space: nowrap; text-decoration: none; }
+  nav a { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; white-space: nowrap; padding: 0.4rem 0; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .hero {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #6366f1 100%);
+    color: #fff; padding: 4rem 1.5rem 3rem; text-align: center;
+  }
+  .hero h1 { font-size: 2.2rem; margin-bottom: 0.75rem; }
+  .hero p { font-size: 1.1rem; font-weight: 500; color: #fff; max-width: 1070px; margin: 0 auto; }
+  .hero .meta { font-weight: 400; font-size: 0.85rem; opacity: 0.9; margin-top: 1.1rem; }
+  .hero .meta + .meta { margin-top: 0.15rem; }
+  .container { max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem; }
+  h2 { color: var(--accent); margin: 2.6rem 0 0.75rem; font-size: 1.35rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--accent-light); }
+  h3 { color: var(--text); margin: 1.7rem 0 0.5rem; font-size: 1.06rem; }
+  p { color: var(--text-muted); margin-bottom: 0.85rem; font-size: 0.95rem; }
+  p strong, li strong, td strong { color: var(--text); }
+  ul, ol { color: var(--text-muted); margin: 0.4rem 0 1rem 1.5rem; font-size: 0.95rem; }
+  li { margin-bottom: 0.35rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--accent-light); color: var(--accent);
+    padding: 0.1rem 0.35rem; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.86em;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 1rem 1.15rem;
+    border-radius: var(--radius); overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.82rem; line-height: 1.5; margin: 0.8rem 0 1.3rem;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.6rem; font-size: 0.9rem; background: var(--card-bg); box-shadow: var(--shadow); border-radius: var(--radius); overflow: hidden; }
+  table th { text-align: left; padding: 0.6rem 0.75rem; background: var(--accent-light); color: var(--accent); font-weight: 600; border-bottom: 2px solid var(--accent); }
+  table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-muted); }
+  table tr:last-child td { border-bottom: none; }
+  .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; }
+  .callout { background: var(--accent-light); border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1rem 0 1.4rem; font-size: 0.92rem; }
+  .callout p { margin-bottom: 0.45rem; color: var(--text); }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout.warn { background: #fef2f2; border-left-color: #dc2626; }
+  .callout.warn p { color: #7f1d1d; }
+  .callout.ok { background: #f0fdf4; border-left-color: #16a34a; }
+  .callout.ok p { color: #14532d; }
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: .02em; padding: 0.14rem 0.55rem; border-radius: 20px; white-space: nowrap; text-transform: uppercase; }
+  .badge.pass { background: #22c55e; color: #052e16; }
+  .badge.fail { background: #ef4444; color: #7f1d1d; }
+  .badge.untested { background: #e2e8f0; color: #334155; }
+  .badge.yes { background: #bbf7d0; color: #14532d; }
+  .badge.no { background: #fecaca; color: #7f1d1d; }
+  .gate { display: inline-block; background: var(--accent-light); color: var(--accent); border: 1px solid var(--border); border-radius: 999px; padding: 0.05rem 0.6rem; font-size: 0.74rem; font-weight: 600; margin-right: 0.3rem; white-space: nowrap; }
+  footer { text-align: center; padding: 2rem 1.5rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+  .support-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin: 1.2rem 0 1.6rem; }
+  .support-bmc { flex: 1 1 280px; }
+  .support-qr { flex: 0 0 180px; text-align: center; }
+  .support-qr img { width: 180px; height: 180px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; padding: 0.4rem; box-shadow: var(--shadow); }
+  .support-qr p { font-size: 0.8rem; margin: 0.4rem 0 0 0; }
+  .support-address { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0 1.2rem; }
+  .support-address code { font-size: 0.95rem; word-break: break-all; padding: 0.5rem 0.7rem; background: var(--accent-light); border: 1px solid var(--border); border-radius: var(--radius); }
+  .copy-btn { background: var(--accent); color: #fff; border: 0; border-radius: var(--radius); padding: 0.45rem 0.9rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+  .copy-btn:hover { background: var(--accent-hover); }
+  @media (max-width: 780px) {
+    nav { flex-wrap: wrap; min-height: 56px; height: auto; gap: 0.8rem; padding: 0.5rem 1rem; }
+    .hero { padding: 2rem 1.2rem 1.5rem; }
+    .hero h1 { font-size: 1.7rem; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#top" class="brand">&#128208; MS Access Replicator</a>
+  <a href="#what">What it is</a>
+  <a href="#replicators">Three replicators</a>
+  <a href="#ng">Replicator-NG</a>
+  <a href="#why">Why replicate</a>
+  <a href="#licence">Licence</a>
+  <a href="#support">Support</a>
+</nav>
+
+<section class="hero" id="top">
+  <h1>About the MS Access Replicator</h1>
+  <p>An open source Python tool that replicates a Microsoft Access database to PostgreSQL, MS SQL Server, MySQL or MariaDB — and the commercial Replicator-NG alongside it.</p>
+  <div class="meta">Date created - 2026-12-31</div>
+  <div class="meta">Last updated - 2026-12-31 05:02</div>
+</section>
+
+<div class="container">
+
+<p>This repository is the <strong>MS Access Replicator</strong> — an <strong>open source</strong> Python tool for replicating Microsoft Access databases to PostgreSQL, MS SQL Server, MySQL or MariaDB, with as little configuration as possible.</p>
+
+<h2 id="what">What it is</h2>
+
+<p>The replicator maintains a <strong>replica</strong> of an Access database in a target database system. Your existing Access application(s) are left untouched — they remain the single source of truth — and the replication is an automated workflow with zero manual steps.</p>
+
+<p>The intended use is not migration. It is a bare-bones equivalent of Microsoft SQL Server Migration Assistant — but aimed at <em>maintaining a replica</em>, not migrating away from Access, and run as a normal program rather than as an interactive wizard.</p>
+
+<div class="callout">
+  <p><strong>Why this exists.</strong> In the AI research world there is almost no development aimed at integrating with user data held in MS Access; there is a great deal for PostgreSQL and the other database systems. Replicating the data into one of those, and keeping the replica current, lets AI platforms read data that is still managed in Access — without changing the Access application.</p>
+</div>
+
+<h2 id="replicators">Three replicators</h2>
+
+<p>There are three versions, one per target database:</p>
+
+<table>
+  <thead><tr><th>Program</th><th>Target database</th></tr></thead>
+  <tbody>
+    <tr><td><code>pg_replicator.py</code></td><td>PostgreSQL</td></tr>
+    <tr><td><code>ms_replicator.py</code></td><td>MS SQL Server</td></tr>
+    <tr><td><code>my_replicator.py</code></td><td>MySQL or MariaDB</td></tr>
+  </tbody>
+</table>
+
+<p>Lots of people extract Excel or CSV files and feed them into an AI platform; that works, but it is normally a manual approach — fine for experiments, not for regular operation.</p>
+
+<h2 id="ng">The Replicator-NG — the commercial sibling</h2>
+
+<p>There is a next-generation product, <strong>MS Access Replicator-NG</strong>: a closed-source, Rust-based reimagining of the replicator, with a native Windows GUI, single-binary deployment and commercial licensing. It is the paid member of the family; this repository is the open source member.</p>
+
+<table>
+  <thead><tr><th>Product</th><th>Licence</th><th>Delivery</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Replicator (Python)</strong> — this repository</td><td>Open Source (MIT)</td><td>CLI, manual dependencies, YAML configuration</td></tr>
+    <tr><td><strong>Replicator-NG</strong></td><td>Closed Source, paid</td><td>.exe installer, GUI, scheduler — Windows</td></tr>
+  </tbody>
+</table>
+
+<p>Replicator-NG has its own website: <a href="https://replicator-ng.sentuny.com/">replicator-ng.sentuny.com</a>. The family's other member is the <a href="https://msaccess-endpoint.sentuny.com/">MS Access Endpoint</a> — a closed-source freeware that presents an Access file over the PostgreSQL wire protocol; the main Sentuny website is <a href="https://www.sentuny.com/">www.sentuny.com</a>.</p>
+
+<h2 id="why">Why replicate, and why Access</h2>
+
+<p>MS Access is a very effective UI and data-management tool, but has strong limitations in capacity and robustness. Microsoft recommends MS SQL Server where those limits become a problem, and has marked a number of the redistributable support libraries for Access databases as no longer supported. Many users of the original Access tool have only modest transaction and storage requirements and very limited budgets for migrations, so a free tool like this lets them use the large and growing set of AI data-analysis tools against their data.</p>
+
+<h2 id="licence">Licence — open source</h2>
+
+<p>This is an <strong>MIT-licensed</strong> project: the code can be used, copied, modified, merged, published, distributed, sublicensed and sold, under the usual MIT conditions. <strong>The documentation is explicitly excluded from that licence</strong> — it stands alone as copyright documents delivered in PDF and markdown form, available to read under the usual fair-use arrangement. That is deliberate: it encourages the use of this repository as a central point to coordinate revisions; anyone can still fork the code.</p>
+
+<h2 id="support">Helping support the development</h2>
+
+<p>The replicator is free and open source: it is free to read, build, run and adapt. That does not make it free to produce or to maintain, and if you would like to help, this section explains where a contribution goes.</p>
+
+<p>Your support helps cover the infrastructure the project depends on:</p>
+
+<ul>
+  <li><strong>Hosting and infrastructure</strong> &mdash; the servers, storage and bandwidth that serve the source repository, the documentation site and the download pages.</li>
+  <li><strong>Development and test machines</strong> &mdash; the machines on which the replicators are built and their test harnesses run.</li>
+  <li><strong>Tooling and services</strong> &mdash; the build, certificate and backup services the project relies on, and the time spent keeping them current.</li>
+</ul>
+
+<p>Support is entirely voluntary. The open source code stays available whatever happens here &mdash; not conditional on funding. But a contribution to the running costs is what keeps the servers up and the tests running, and it buys time for the maintenance and documentation that make the source pleasant to use.</p>
+
+<p>If you find the Replicator useful, the easiest way to contribute is a one-off or recurring coffee through Buy Me a Coffee. The button below opens the page; the QR code beside it does the same from a phone.</p>
+
+<div class="support-grid">
+  <div class="support-bmc">
+    <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="sentuny" data-color="#FFDD00" data-emoji="" data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
+  </div>
+  <div class="support-qr">
+    <img src="graphics/qr-code-brand.png" alt="QR code linking to the Buy Me a Coffee page for the MS Access Replicator">
+    <p>Scan to support</p>
+  </div>
+</div>
+
+<h2>Other ways to give</h2>
+
+<p>More methods will be added here over time. Other ways to support the project:</p>
+
+<h3>Bitcoin (BTC)</h3>
+
+<p>Send BTC to this address:</p>
+
+<div class="support-address">
+  <code id="btc-address">36izx28ti7KchitJTv2knZ2Q9hiEVcTLiN</code>
+  <button type="button" class="copy-btn" onclick="copyAddress('btc-address', this)" title="Copy the BTC address">Copy</button>
+</div>
+
+<h3>Monero (XMR)</h3>
+
+<p>Send XMR to this address:</p>
+
+<div class="support-address">
+  <code id="xmr-address">84i8vDMXqgnVRvM6uZZkE6SMdKbh6LpsLGwQeJ7poSW39bQWTjF7YdA3jfFnBQJ7LPSvfWQZTkBUGT7WDnhZzK9d74kKELn</code>
+  <button type="button" class="copy-btn" onclick="copyAddress('xmr-address', this)" title="Copy the XMR address">Copy</button>
+</div>
+
+<script>
+  function copyAddress(id, btn) {
+    var text = document.getElementById(id).textContent.trim();
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function(){ btn.textContent = old; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function() { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+</script>
+
+</div>
+
+<footer>
+  &copy; 2026 Ron O'Hara. All rights reserved.
+</footer>
+
+</body>
+</html>

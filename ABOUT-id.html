@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tentang MS Access Replicator — Sumber Terbuka</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-light: #eff6ff;
+    --border: #e2e8f0;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  nav {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    height: 56px;
+    overflow-x: auto;
+  }
+  nav .brand { font-weight: 700; font-size: 1.05rem; color: var(--accent); white-space: nowrap; text-decoration: none; }
+  nav a { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; white-space: nowrap; padding: 0.4rem 0; border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; }
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .hero {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #6366f1 100%);
+    color: #fff; padding: 4rem 1.5rem 3rem; text-align: center;
+  }
+  .hero h1 { font-size: 2.2rem; margin-bottom: 0.75rem; }
+  .hero p { font-size: 1.1rem; font-weight: 500; color: #fff; max-width: 1070px; margin: 0 auto; }
+  .hero .meta { font-weight: 400; font-size: 0.85rem; opacity: 0.9; margin-top: 1.1rem; }
+  .hero .meta + .meta { margin-top: 0.15rem; }
+  .container { max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem; }
+  h2 { color: var(--accent); margin: 2.6rem 0 0.75rem; font-size: 1.35rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--accent-light); }
+  h3 { color: var(--text); margin: 1.7rem 0 0.5rem; font-size: 1.06rem; }
+  p { color: var(--text-muted); margin-bottom: 0.85rem; font-size: 0.95rem; }
+  p strong, li strong, td strong { color: var(--text); }
+  ul, ol { color: var(--text-muted); margin: 0.4rem 0 1rem 1.5rem; font-size: 0.95rem; }
+  li { margin-bottom: 0.35rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--accent-light); color: var(--accent);
+    padding: 0.1rem 0.35rem; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.86em;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 1rem 1.15rem;
+    border-radius: var(--radius); overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.82rem; line-height: 1.5; margin: 0.8rem 0 1.3rem;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.6rem; font-size: 0.9rem; background: var(--card-bg); box-shadow: var(--shadow); border-radius: var(--radius); overflow: hidden; }
+  table th { text-align: left; padding: 0.6rem 0.75rem; background: var(--accent-light); color: var(--accent); font-weight: 600; border-bottom: 2px solid var(--accent); }
+  table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-muted); }
+  table tr:last-child td { border-bottom: none; }
+  .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; }
+  .callout { background: var(--accent-light); border-left: 3px solid var(--accent); border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1rem 0 1.4rem; font-size: 0.92rem; }
+  .callout p { margin-bottom: 0.45rem; color: var(--text); }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout.warn { background: #fef2f2; border-left-color: #dc2626; }
+  .callout.warn p { color: #7f1d1d; }
+  .callout.ok { background: #f0fdf4; border-left-color: #16a34a; }
+  .callout.ok p { color: #14532d; }
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: .02em; padding: 0.14rem 0.55rem; border-radius: 20px; white-space: nowrap; text-transform: uppercase; }
+  .badge.pass { background: #22c55e; color: #052e16; }
+  .badge.fail { background: #ef4444; color: #7f1d1d; }
+  .badge.untested { background: #e2e8f0; color: #334155; }
+  .badge.yes { background: #bbf7d0; color: #14532d; }
+  .badge.no { background: #fecaca; color: #7f1d1d; }
+  .gate { display: inline-block; background: var(--accent-light); color: var(--accent); border: 1px solid var(--border); border-radius: 999px; padding: 0.05rem 0.6rem; font-size: 0.74rem; font-weight: 600; margin-right: 0.3rem; white-space: nowrap; }
+  footer { text-align: center; padding: 2rem 1.5rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+  .support-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin: 1.2rem 0 1.6rem; }
+  .support-bmc { flex: 1 1 280px; }
+  .support-qr { flex: 0 0 180px; text-align: center; }
+  .support-qr img { width: 180px; height: 180px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; padding: 0.4rem; box-shadow: var(--shadow); }
+  .support-qr p { font-size: 0.8rem; margin: 0.4rem 0 0 0; }
+  .support-address { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.8rem 0 1.2rem; }
+  .support-address code { font-size: 0.95rem; word-break: break-all; padding: 0.5rem 0.7rem; background: var(--accent-light); border: 1px solid var(--border); border-radius: var(--radius); }
+  .copy-btn { background: var(--accent); color: #fff; border: 0; border-radius: var(--radius); padding: 0.45rem 0.9rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+  .copy-btn:hover { background: var(--accent-hover); }
+  @media (max-width: 780px) {
+    nav { flex-wrap: wrap; min-height: 56px; height: auto; gap: 0.8rem; padding: 0.5rem 1rem; }
+    .hero { padding: 2rem 1.2rem 1.5rem; }
+    .hero h1 { font-size: 1.7rem; }
+    table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#top" class="brand">&#128208; MS Access Replicator</a>
+  <a href="#what">Apa itu</a>
+  <a href="#replicators">Tiga replicator</a>
+  <a href="#ng">Replicator-NG</a>
+  <a href="#why">Mengapa melakukan replikasi</a>
+  <a href="#licence">Lisensi</a>
+  <a href="#support">Dukungan</a>
+</nav>
+
+<section class="hero" id="top">
+  <h1>Tentang MS Access Replicator</h1>
+  <p>Alat Python sumber terbuka yang mereplikasi basis data Microsoft Access ke PostgreSQL, MS SQL Server, MySQL, atau MariaDB — beserta Replicator-NG komersial yang menyertainya.</p>
+  <div class="meta">Tanggal dibuat - 2026-12-31</div>
+  <div class="meta">Terakhir diperbarui - 2026-12-31 05:02</div>
+</section>
+
+<div class="container">
+
+<p>Repositori ini adalah <strong>MS Access Replicator</strong> — alat Python <strong>sumber terbuka</strong> untuk mereplikasi basis data Microsoft Access ke PostgreSQL, MS SQL Server, MySQL, atau MariaDB, dengan konfigurasi seminimal mungkin.</p>
+
+<h2 id="what">Apa itu</h2>
+
+<p>Replicator ini memelihara sebuah <strong>replika</strong> basis data Access di sistem basis data target. Aplikasi Access yang ada dibiarkan tidak berubah — aplikasi tersebut tetap menjadi satu-satunya sumber kebenaran — dan replikasi merupakan alur kerja otomatis tanpa langkah manual.</p>
+
+<p>Penggunaan yang dimaksud bukan untuk migrasi. Ini adalah padanan sangat sederhana dari Microsoft SQL Server Migration Assistant — tetapi ditujukan untuk <em>memelihara replika</em>, bukan bermigrasi keluar dari Access, dan dijalankan sebagai program biasa, bukan sebagai wizard interaktif.</p>
+
+<div class="callout">
+  <p><strong>Mengapa ini ada.</strong> Dalam dunia riset AI, hampir tidak ada pengembangan yang diarahkan untuk berintegrasi dengan data pengguna yang tersimpan di MS Access; pengembangan untuk PostgreSQL dan sistem basis data lainnya sangat banyak. Mereplikasi data ke salah satu sistem tersebut, dan menjaga replikanya tetap mutakhir, memungkinkan platform AI membaca data yang masih dikelola di Access — tanpa mengubah aplikasi Access.</p>
+</div>
+
+<h2 id="replicators">Tiga replicator</h2>
+
+<p>Ada tiga versi, satu untuk setiap basis data target:</p>
+
+<table>
+  <thead><tr><th>Program</th><th>Basis data target</th></tr></thead>
+  <tbody>
+    <tr><td><code>pg_replicator.py</code></td><td>PostgreSQL</td></tr>
+    <tr><td><code>ms_replicator.py</code></td><td>MS SQL Server</td></tr>
+    <tr><td><code>my_replicator.py</code></td><td>MySQL atau MariaDB</td></tr>
+  </tbody>
+</table>
+
+<p>Banyak orang mengekstrak file Excel atau CSV lalu memasukkannya ke platform AI; itu berhasil, tetapi biasanya merupakan pendekatan manual — cocok untuk eksperimen, bukan untuk operasi rutin.</p>
+
+<h2 id="ng">Replicator-NG — saudara komersialnya</h2>
+
+<p>Ada produk generasi berikutnya, <strong>MS Access Replicator-NG</strong>: reka ulang berbasis Rust dengan sumber tertutup, GUI Windows native, penerapan satu biner, dan lisensi komersial. Ini adalah anggota berbayar dalam keluarga ini; repositori ini adalah anggota sumber terbukanya.</p>
+
+<table>
+  <thead><tr><th>Produk</th><th>Lisensi</th><th>Distribusi</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Replicator (Python)</strong> — repositori ini</td><td>Sumber Terbuka (MIT)</td><td>CLI, dependensi manual, konfigurasi YAML</td></tr>
+    <tr><td><strong>Replicator-NG</strong></td><td>Sumber Tertutup, berbayar</td><td>Installer .exe, GUI, penjadwal — Windows</td></tr>
+  </tbody>
+</table>
+
+<p>Replicator-NG memiliki situs web sendiri: <a href="https://replicator-ng.sentuny.com/">replicator-ng.sentuny.com</a>. Anggota lain dari keluarga ini adalah <a href="https://msaccess-endpoint.sentuny.com/">MS Access Endpoint</a> — freeware sumber tertutup yang menyajikan file Access melalui protokol wire PostgreSQL; situs utama Sentuny adalah <a href="https://www.sentuny.com/">www.sentuny.com</a>.</p>
+
+<h2 id="why">Mengapa melakukan replikasi, dan mengapa Access</h2>
+
+<p>MS Access adalah alat UI dan manajemen data yang sangat efektif, tetapi memiliki keterbatasan besar dalam hal kapasitas dan ketahanan. Microsoft merekomendasikan MS SQL Server ketika batas tersebut menjadi masalah, dan telah menandai sejumlah pustaka pendukung yang dapat didistribusikan untuk basis data Access sebagai tidak didukung lagi. Banyak pengguna alat Access asli hanya memiliki kebutuhan transaksi dan penyimpanan yang sederhana serta anggaran migrasi yang sangat terbatas, sehingga alat gratis seperti ini memungkinkan mereka menggunakan rangkaian alat analisis data AI yang besar dan terus berkembang terhadap data mereka.</p>
+
+<h2 id="licence">Lisensi — sumber terbuka</h2>
+
+<p>Ini adalah proyek <strong>berlisensi MIT</strong>: kode dapat digunakan, disalin, dimodifikasi, digabungkan, dipublikasikan, didistribusikan, disublisensikan, dan dijual, berdasarkan ketentuan MIT yang biasa. <strong>Dokumentasi secara eksplisit dikecualikan dari lisensi tersebut</strong> — dokumentasi berdiri sendiri sebagai dokumen berhak cipta yang disediakan dalam format PDF dan markdown, tersedia untuk dibaca berdasarkan ketentuan penggunaan wajar yang biasa. Ini disengaja: hal tersebut mendorong penggunaan repositori ini sebagai titik pusat untuk mengoordinasikan revisi; siapa pun tetap dapat melakukan fork atas kode.</p>
+
+<h2 id="support">Membantu mendukung pengembangan</h2>
+
+<p>Replicator ini gratis dan bersumber terbuka: bebas dibaca, dibangun, dijalankan, dan diadaptasi. Namun, itu tidak membuatnya gratis untuk diproduksi atau dipelihara, dan jika Anda ingin membantu, bagian ini menjelaskan ke mana kontribusi disalurkan.</p>
+
+<p>Dukungan Anda membantu menutup infrastruktur yang menjadi dasar proyek:</p>
+
+<ul>
+  <li><strong>Hosting dan infrastruktur</strong> &mdash; server, penyimpanan, dan bandwidth yang melayani repositori sumber, situs dokumentasi, dan halaman unduhan.</li>
+  <li><strong>Mesin pengembangan dan pengujian</strong> &mdash; mesin tempat replicator dibangun dan harness pengujiannya dijalankan.</li>
+  <li><strong>Peralatan dan layanan</strong> &mdash; layanan build, sertifikat, dan pencadangan yang diandalkan proyek, serta waktu yang dihabiskan untuk menjaganya tetap mutakhir.</li>
+</ul>
+
+<p>Dukungan sepenuhnya bersifat sukarela. Kode sumber terbuka tetap tersedia apa pun yang terjadi di sini &mdash; tidak bergantung pada pendanaan. Namun, kontribusi untuk biaya operasional adalah yang menjaga server tetap aktif dan pengujian tetap berjalan, serta menyediakan waktu untuk pemeliharaan dan dokumentasi yang membuat kode sumber nyaman digunakan.</p>
+
+<p>Jika Anda menemukan Replicator berguna, cara termudah untuk berkontribusi adalah mentraktir kopi sekali atau rutin melalui Buy Me a Coffee. Tombol di bawah membuka halaman tersebut; kode QR di sampingnya melakukan hal yang sama dari ponsel.</p>
+
+<div class="support-grid">
+  <div class="support-bmc">
+    <script type="text/javascript" src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="sentuny" data-color="#FFDD00" data-emoji="" data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff" ></script>
+  </div>
+  <div class="support-qr">
+    <img src="graphics/qr-code-brand.png" alt="QR code linking to the Buy Me a Coffee page for the MS Access Replicator">
+    <p>Pindai untuk mendukung</p>
+  </div>
+</div>
+
+<h2>Cara lain untuk berkontribusi</h2>
+
+<p>Metode lain akan ditambahkan di sini seiring waktu. Cara lain untuk mendukung proyek:</p>
+
+<h3>Bitcoin (BTC)</h3>
+
+<p>Kirim BTC ke alamat ini:</p>
+
+<div class="support-address">
+  <code id="btc-address">36izx28ti7KchitJTv2knZ2Q9hiEVcTLiN</code>
+  <button type="button" class="copy-btn" onclick="copyAddress('btc-address', this)" title="Copy the BTC address">Salin</button>
+</div>
+
+<h3>Monero (XMR)</h3>
+
+<p>Kirim XMR ke alamat ini:</p>
+
+<div class="support-address">
+  <code id="xmr-address">84i8vDMXqgnVRvM6uZZkE6SMdKbh6LpsLGwQeJ7poSW39bQWTjF7YdA3jfFnBQJ7LPSvfWQZTkBUGT7WDnhZzK9d74kKELn</code>
+  <button type="button" class="copy-btn" onclick="copyAddress('xmr-address', this)" title="Copy the XMR address">Salin</button>
+</div>
+
+<script>
+  function copyAddress(id, btn) {
+    var text = document.getElementById(id).textContent.trim();
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function(){ btn.textContent = old; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function() { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+</script>
+
+</div>
+
+<footer>
+  &copy; 2026 Ron O'Hara. Semua hak dilindungi.
+</footer>
+
+</body>
+</html>
